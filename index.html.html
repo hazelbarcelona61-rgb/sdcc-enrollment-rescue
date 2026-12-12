@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SDCC Underground: Enrollment Rescue</title>
+<meta name="claude:search" content="A gritty graffiti-subway anime-style visual novel and boss-battle puzzle game for an Enterprise Architecture class. Hazel and Nika talk through five levels at Sto. Domingo Community College, fighting paper ghost bosses with MDA, BPMN gateways, ArchiMate layers, gap analysis and viewpoints. Has hearts, boss HP bars and a dialogue box like a visual novel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6e0d2;--ink:#17121f;--card:#fffaf0;--acc:#d6195a;--onacc:#fff;--ok:#0d7a55;--bad:#b3122f;--dot:#ece3cf;--gold:#ffb703;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110d19;--ink:#f3efe6;--card:#1d1828;--acc:#ff3d6e;--onacc:#110d19;--ok:#4ee0a1;--bad:#ff7a93;--dot:#2c2540;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#110d19;--ink:#f3efe6;--card:#1d1828;--acc:#ff3d6e;--onacc:#110d19;--ok:#4ee0a1;--bad:#ff7a93;--dot:#2c2540;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+h1{font:400 1.9rem/1.1 "Permanent Marker",cursive;margin:0 0 10px;text-shadow:3px 3px 0 var(--acc)}
+#stage{position:relative;height:290px;border-radius:6px;overflow:hidden;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--acc);transition:background .6s}
+.slot{position:absolute;bottom:-4px;width:46%;height:270px;transition:filter .3s,opacity .5s,transform .3s}
+.slot.l{left:2%}.slot.r{right:2%}
+.slot.dim{filter:brightness(.62) saturate(.8);transform:scale(.97)}
+.ch,.boss{height:100%;width:100%}
+.slot.l svg{object-position:left}
+.petal{position:absolute;top:-20px;color:#fff;opacity:.8;animation:fall 9s linear infinite;font-size:18px;pointer-events:none}
+@keyframes fall{to{transform:translateY(330px) rotate(200deg)}}
+.sw,.sp{display:none}svg[data-m="w"] .sw{display:block}svg[data-m="h"] .sp{display:block}
+.mo{transform-box:fill-box;transform-origin:center;transform:scaleY(0)}
+.talk .mo{animation:yap .2s infinite alternate}.talk .mc{display:none}
+@keyframes yap{to{transform:scaleY(1)}}
+.boss.hit{animation:hit .45s}
+@keyframes hit{25%{transform:translateX(-14px)}50%{transform:translateX(12px)}75%{transform:translateX(-6px)}}
+.slot.gone{opacity:0;transform:translateY(-30px)}
+#hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:10px;font-weight:600;color:#fff;text-shadow:0 1px 3px #0008}
+.hp{height:10px;border-radius:9px;background:#0005;margin-top:4px;overflow:hidden;width:130px}
+.hp span{display:block;height:100%;background:#ff4d6d;transition:width .4s}
+.heart{font-size:1.3rem;letter-spacing:2px;color:#ff4d6d}
+.dlg,.qbox{background:var(--card);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--acc);border-radius:6px;padding:16px 16px 16px;margin:18px 6px 0 0;position:relative}
+.nm{position:absolute;top:-17px;left:14px;background:var(--acc);color:var(--onacc);font-weight:800;border-radius:999px;padding:1px 14px;font-family:"Permanent Marker",cursive;transform:rotate(-2deg);border:3px solid var(--ink)}
+.dlg p{margin:8px 0 6px;min-height:76px}
+button{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer;border:2px solid var(--acc);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;text-align:left;width:100%;margin:6px 0}
+button:hover{background:var(--dot)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--acc);color:var(--onacc);text-align:center;width:auto;float:right;padding:9px 20px}
+button.right{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+button.wrong{border-color:var(--bad);opacity:.5;text-decoration:line-through}
+.fb{margin-top:8px;padding:10px;border-left:5px solid var(--ok);background:var(--dot);border-radius:8px;overflow:auto}
+.fb.no{border-color:var(--bad)}
+.tag{font-size:.85rem;opacity:.8}
+#neon{position:absolute;top:0;left:30%;width:40%;height:7px;background:#ffd6ff;box-shadow:0 0 22px 8px #ff4fd8aa;border-radius:4px}
+#tag{position:absolute;left:50%;top:46px;transform:translateX(-50%) rotate(-4deg);font:1.9rem "Permanent Marker",cursive;white-space:nowrap;-webkit-text-stroke:1px #17121f;text-shadow:3px 3px 0 #ff3d6e;opacity:.92}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(#0004 1.2px,transparent 1.6px) 0 0/7px 7px;pointer-events:none;opacity:.45}
+.can{position:absolute;bottom:6px;width:12px;height:19px;background:#c9ced8;border:2px solid #17121f;border-radius:3px}
+main{max-width:1180px}
+#stage{height:clamp(270px,40vw,430px)}
+.slot{width:31%;height:94%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sm{width:auto;margin:0 0 10px;padding:6px 12px;font-size:.9rem}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{flex:1 1 230px;width:auto;font-weight:600}
+.card.sel{outline:3px solid var(--gold);background:var(--dot)}
+.card[hidden]{display:none}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.bin{min-height:84px;border-style:dashed;text-align:center}
+.chip{display:block;font-size:.78rem;font-weight:400;margin-top:5px;opacity:.9}
+.row{display:flex;align-items:center;gap:14px;margin:8px 0}
+.row span{flex:1}
+.dia{width:60px;height:60px;transform:rotate(45deg);padding:0;text-align:center;flex:none;margin:12px}
+.dia b{display:block;transform:rotate(-45deg);font-size:1.6rem}
+.dia.wrong{opacity:1;text-decoration:none;background:var(--bad);color:var(--onacc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols .card{display:block;width:100%}
+.slots{list-style:none;margin:0 0 10px;padding:0}
+.slots li{border:2px dashed var(--ink);border-radius:6px;padding:8px 12px;margin:6px 0;min-height:42px}
+.slots li.f{border-style:solid;background:var(--dot);font-weight:600}
+#intro{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;gap:6px;background:radial-gradient(#0000 25%,#000a)}
+#intro h2{font:400 clamp(2rem,6vw,4rem)/1 "Permanent Marker",cursive;margin:0;text-shadow:4px 4px 0 #ff3d6e,0 0 24px #000}
+#intro .sub{font:400 clamp(1.1rem,3vw,1.9rem) "Permanent Marker",cursive;color:#ffd23f;text-shadow:2px 2px 0 #000}
+#intro .kick{font-weight:600;text-shadow:0 1px 4px #000}
+button.big{float:none;font-size:1.3rem;padding:14px 38px;margin:14px 0;background:#ff3d6e;color:#fff;border-color:#fff;animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+@media (max-width:640px){.cols{grid-template-columns:1fr}.slot{width:40%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="ttl">SDCC Underground: Enrollment Rescue</h1><button id="mute" class="sm" type="button">🔊 Sound on</button></div>
+<div id="stage"><div id="neon"></div><div id="tag"></div><div id="L" class="slot l"></div><div id="R" class="slot r"></div><div id="hud"></div></div>
+<div id="panel"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function sprite(o){const K='stroke="#17121f" stroke-width="3" stroke-linejoin="round"';let e="";for(const x of[46,74])e+='<ellipse cx="'+x+'" cy="75" rx="7.5" ry="10" fill="#fff" stroke="#17121f" stroke-width="2"/><ellipse cx="'+x+'" cy="77" rx="5.5" ry="8" fill="'+o.eye+'"/><circle cx="'+x+'" cy="77" r="2.6" fill="#17121f"/><circle cx="'+(x-2)+'" cy="73" r="2" fill="#fff"/><path d="M'+(x-9)+' 66Q'+x+' 60 '+(x+9)+' 66" stroke="#17121f" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+return '<svg class="ch" viewBox="0 0 120 170" data-m="h" role="img" aria-label="'+o.nm+'">'+o.back+'<path d="M12 170Q16 112 60 106Q104 112 108 170Z" fill="'+o.fit+'" '+K+'/><path d="M60 124V170" stroke="#17121f" stroke-width="3"/><path d="M48 108L60 132L72 108Z" fill="#fff" '+K+'/><rect x="52" y="96" width="16" height="16" rx="6" fill="#F4D2BC" '+K+'/><ellipse cx="60" cy="70" rx="33" ry="35" fill="#FFE1CF" '+K+'/><circle cx="40" cy="88" r="5" fill="#ff7f9d" opacity=".55"/><circle cx="80" cy="88" r="5" fill="#ff7f9d" opacity=".55"/>'+e+'<path d="M36 57L54 62M84 57L66 62" stroke="#17121f" stroke-width="3.5" stroke-linecap="round"/><path class="mc" d="M52 92Q60 98 68 92" stroke="#7a1f3a" fill="none" stroke-width="3" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="94" rx="6" ry="5" fill="#7a1f3a" stroke="#17121f" stroke-width="2"/><path class="sw" d="M96 52q6 10 0 14q-6-4 0-14z" fill="#8fd3ff" stroke="#17121f" stroke-width="2"/><text class="sp" x="94" y="42" font-size="18" fill="#ffd23f" stroke="#17121f" stroke-width="1">✦</text><path d="M26 72Q20 30 38 22L46 38L56 16L64 38L76 18L82 38L98 24Q100 50 94 72Q86 50 70 48Q54 56 36 52Q30 58 26 72Z" fill="'+o.hair+'" '+K+'/>'+o.extra+'</svg>'}
+const MIKA=sprite({nm:"Hazel",hair:"#FF5C93",eye:"#27D3C0",fit:"#F2B800",back:'<path d="M24 70L8 54L22 58L10 34L30 48L36 28L50 38Q60 18 70 38L84 28L90 48L110 34L98 58L112 54L96 70Q110 112 90 122L30 122Q10 112 24 70Z" fill="#FF5C93" stroke="#17121f" stroke-width="3" stroke-linejoin="round"/>',extra:'<path d="M36 104Q60 120 84 104L86 118Q60 134 34 118Z" fill="#e8344e" stroke="#17121f" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="40" width="68" height="9" rx="4" fill="#2a2438" stroke="#17121f" stroke-width="3"/><circle cx="46" cy="44" r="10" fill="#7fe3ff" stroke="#17121f" stroke-width="3"/><circle cx="74" cy="44" r="10" fill="#7fe3ff" stroke="#17121f" stroke-width="3"/><rect x="18" y="140" width="18" height="14" fill="#6ee7a8" stroke="#17121f" stroke-width="2.5" transform="rotate(-8 27 147)"/>'});
+const HANA=sprite({nm:"Nika",hair:"#D9DCE8",eye:"#E8B100",fit:"#2B2640",back:'<path d="M22 66L10 98L26 92L16 128L40 110L40 80ZM98 66L110 98L94 92L104 128L80 110L80 80Z" fill="#D9DCE8" stroke="#17121f" stroke-width="3" stroke-linejoin="round"/>',extra:'<rect x="70" y="86" width="17" height="7" rx="2" fill="#f4e3c1" stroke="#17121f" stroke-width="2" transform="rotate(-20 78 89)"/><circle cx="24" cy="146" r="9" fill="#ff3d6e" stroke="#17121f" stroke-width="2.5"/><path d="M92 124L108 118" stroke="#ff3d6e" stroke-width="4" stroke-linecap="round"/>'});
+function boss(h){return '<svg class="boss" viewBox="0 0 140 150" style="filter:hue-rotate('+h+'deg)" role="img" aria-label="Paper ghost boss"><path d="M16 142Q4 58 70 18Q136 58 124 142Q108 126 98 142Q84 126 70 142Q56 126 42 142Q30 126 16 142Z" fill="#d8d0e0" stroke="#17121f" stroke-width="5" stroke-linejoin="round"/><path d="M30 60L44 70M108 96L120 88M52 120L66 128" stroke="#17121f" stroke-width="3" stroke-linecap="round"/><g fill="#ffe27a" stroke="#17121f" stroke-width="3"><rect x="42" y="4" width="26" height="34" transform="rotate(-16 55 21)"/><rect x="68" y="2" width="26" height="34" transform="rotate(12 81 19)"/></g><ellipse cx="50" cy="82" rx="11" ry="13" fill="#17121f"/><ellipse cx="90" cy="82" rx="11" ry="13" fill="#17121f"/><ellipse cx="50" cy="84" rx="6" ry="8" fill="#ff3d3d"/><ellipse cx="90" cy="84" rx="6" ry="8" fill="#ff3d3d"/><circle cx="48" cy="80" r="2.5" fill="#fff"/><circle cx="88" cy="80" r="2.5" fill="#fff"/><path d="M34 62L62 74M106 62L78 74" stroke="#17121f" stroke-width="6" stroke-linecap="round"/><path d="M48 114L56 104L64 114L72 104L80 114L88 104L94 114" stroke="#17121f" stroke-width="5" fill="none" stroke-linejoin="round"/></svg>'}
+const TL="repeating-linear-gradient(90deg,#0003 0 2px,transparent 2px 34px),repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 34px)",FL="linear-gradient(transparent 80%,#0008 80%)";
+const BG=[FL+","+TL+",linear-gradient(#3a2a55,#8a3d86 65%,#2b1d33)",FL+","+TL+",linear-gradient(#2a3b4d,#3f7f8a 65%,#1d2b33)",FL+","+TL+",linear-gradient(#4a2a2a,#c4623a 65%,#2d1a1a)",FL+","+TL+",linear-gradient(#1c2447,#3a4fa8 65%,#151a33)",FL+","+TL+",linear-gradient(#2e3b2a,#6f8f55 65%,#1b2418)"];
+const TAGS=["NO MORE QUEUES","WHICH WAY?","STACK IT RIGHT","MIND THE GAP","SEE ALL SIDES"],TC=["#2ee6c5","#ffd23f","#ff7ac6","#7fe3ff","#ffb26b"];
+const Y="(Hazel: write your own reason here.)";
+const L=[
+{n:"Model-Driven Architecture",g:"Group 1: Frameworks",b:"Form Phantom",h:0,
+d:[["s","Today’s foe is the Form Phantom. It feeds on paper enrollment procedures. We fight it with Model-Driven Architecture, or MDA."],["m","MDA? Sounds scary."],["s","Not at all. It turns what the school needs into a system design, then into a real build, in three steps: CIM, PIM and PSM."],["s","CIM is the school’s needs and procedures, with no computers yet. PIM is what the system must do, not tied to any tool. PSM is the actual tools and settings."],["m","Needs, then functions, then tools. Let’s go!"]],
+win:[["m","The phantom is fading!"],["s","At SDCC, enrollment differs for 1st year, old/regular, irregular and transferee students. With MDA, the team captures each procedure first, designs one system for all four, then picks tools."],["m","Why I picked MDA: "+Y]]},
+{n:"BPMN gateways",g:"Group 2: EA Languages",b:"Crossroads Wraith",h:140,
+d:[["s","The Crossroads Wraith lives in diagrams where nobody knows which path to take. BPMN gateways tame it."],["m","BPMN draws a process, right? Events, tasks, arrows?"],["s","Yes. A gateway is the diamond where the path splits. Exclusive, or XOR, means exactly one path is taken."],["s","Parallel, or AND, means all paths happen, and everyone waits for all of them at the join."],["m","One path or every path. Easy!"]],
+win:[["m","The wraith vanished!"],["s","SDCC’s paper process sends students through four offices, one after another. In a BPMN diagram with lanes, the repeated trips show up clearly. That is what causes the queues."],["m","Why I picked BPMN: "+Y]]},
+{n:"The cross-layer model",g:"Group 3: EA Layers (my group)",b:"Silo Golem",h:200,
+d:[["s","The Silo Golem keeps goals, people, software and equipment apart, so nothing lines up. We answer with EA layers."],["m","Layers like a cake?"],["s","Sort of. Read top to bottom: Motivation is why, Business is what people do, Application is which software, Technology is which infrastructure."],["s","Physical is buildings and equipment. Strictly, ArchiMate 3.2 treats it as an extension of Technology, but our class shows it separately."],["m","Why, who, software, hardware. Ready!"]],
+win:[["m","The golem crumbled!"],["s","A university in Bandung followed the same logic for postgraduate admissions: problem, business process, applications and technology, then a gap analysis. SDCC’s 10-minute goal is still a target, not a result."],["m","Why I picked the layers: "+Y]]},
+{n:"Gap analysis",g:"Group 4: Modeling Process",b:"Gap Specter",h:290,
+d:[["s","The Gap Specter hides in the space between how things work now and how they should work."],["m","So AS-IS versus TO-BE?"],["s","Exactly. AS-IS is today. TO-BE is the improved future. The gap is what is missing between them."],["s","List each current practice, write the proposed replacement, then name the gap. Those gaps become the to-do list."],["m","Find the gap, fix the gap."]],
+win:[["m","The specter shrank to nothing!"],["s","SDCC’s change log pairs each manual step with a digital one, such as paper records becoming a database. Students wait less and staff type less."],["m","Why I picked gap analysis: "+Y]]},
+{n:"Viewpoints",g:"Group 5: Guidelines & Viewpoints",b:"Blind-Spot Beast",h:60,
+d:[["s","Last boss: the Blind-Spot Beast. It shows everyone the same diagram, so nobody sees what they care about."],["m","Because one diagram can’t satisfy everybody?"],["s","Right. A viewpoint starts from a stakeholder and their concern, and shows only what answers it."],["s","Choose the stakeholder, list their concerns, pick the viewpoint, then build the view from the shared model."],["m","Match the concern to the viewpoint. Here we go!"]],
+win:[["m","The beast is down!"],["s","Scenario: an instructor can’t be reached to submit grades. The system flags “Grades pending,” sends reminders, escalates to the Administrator, enrolls the student provisionally, and an alternate validates from the class record."],["m","Why I picked viewpoints: "+Y]]}];
+const PZ=[
+{type:"sort",hint:"Tap a card, then tap the model it belongs to.",bins:["CIM","PIM","PSM"],items:[["Students follow the assigned enrollment schedule",0,"A school procedure with no system yet: CIM."],["Guidance → Registrar → Dean → Registrar signing steps",0,"The school’s own procedure: CIM."],["System tracks the Dean’s review, signing and completion",1,"A system function with no tool named: PIM."],["Requirement checklist shown by student type",1,"What the system must do: PIM."],["Use PHP with a MySQL database",2,"Specific tools mean implementation: PSM."],["Set access roles for Guidance, Registrar and Dean",2,"Set up in the chosen platform: PSM."]]},
+{type:"switch",hint:"Tap each diamond to set it to X or +, then press Test route.",opts:["X","+"],names:["XOR: exactly one path","AND: all paths, then wait"],rows:[["A student is exactly one type: 1st year, old/regular, irregular or transferee.",0,"Only one path applies, so it is exclusive (XOR)."],["Requirements are either complete or incomplete.",0,"Only one outcome is true, so it is exclusive (XOR)."],["Example: the Registrar checks requirements while Guidance prepares the SDCCAP result. Both must finish first.",1,"Both happen, then a join waits for both: parallel (AND)."]]},
+{type:"sort",hint:"Stack each card on its layer.",bins:["Motivation (why)","Business (what people do)","Application (software)","Technology (infrastructure)","Physical (equipment)"],items:[["Goal: cut processing time to 10 minutes",0,"A goal says why change is needed: Motivation."],["Registrar Staff",1,"People and roles: Business."],["Enrollment (process)",1,"A business activity: Business."],["SDCC Student Online Portal",2,"Software that supports the process: Application."],["MySQL Database",3,"System software on a server: Technology."],["Document scanner",4,"Equipment that turns paper into files: Physical."]]},
+{type:"match",hint:"Tap a problem on the left, then the gap it creates on the right.",perm:[2,0,3,1],pairs:[["Manual submission of requirements","Lack of a digital submission process"],["Same student data re-encoded again and again","No centralized record management"],["Paper-based student records","Limited digital storage"],["Manual checking of information","Need for a more organized checking process"]]},
+{type:"order",hint:"Tap the steps in the order you would build a view.",perm:[3,0,4,2,1],steps:["Identify the stakeholder (for example, the School Administrator)","List their concern (for example, waiting time)","Pick the viewpoint that answers it (business)","Build the view from the shared model","Check it with the stakeholder and use it for a decision"]}];
+const PN=i=>{const z=PZ[i];return(z.items||z.rows||z.pairs||z.steps).length};
+let li=0,qi=0,n=1,hp=3,lost=0,timer=null,busy=false,AC=null,muted=false,mt=null,playing=false;
+const P=$("panel"),LL=$("L"),RR=$("R"),ST=$("stage");
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume()}
+function tone(f,d,ty,v,t0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(t0||0);o.type=ty||"square";o.frequency.value=f;g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+function boom(){if(!AC||muted)return;const b=AC.createBuffer(1,Math.floor(AC.sampleRate*.2),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.12;s.connect(g);g.connect(AC.destination);s.start()}
+const sfx={good(){[523,659,784].forEach((f,i)=>tone(f,.12,"square",.05,i*.07))},bad(){tone(150,.3,"sawtooth",.07)},hit(){boom();tone(110,.15,"square",.07)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.16,"square",.05,i*.11))},tap(){tone(440,.04,"square",.03)},blip(w){tone(w==="m"?600+Math.random()*80:340+Math.random()*50,.05,"square",.03)}};
+function music(){clearInterval(mt);if(muted||!AC)return;let i=0;const bass=[110,110,131,98],lead=[440,523,659,523,440,392,440,523];mt=setInterval(()=>{if(i%2===0)tone(bass[(i>>3)%4],.3,"triangle",.05);tone(lead[i%8],.12,"square",.016);i++},230)}
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇 Sound off":"🔊 Sound on";if(muted)clearInterval(mt);else if(playing){au();music()}};
+function petals(){let t="";for(let i=0;i<6;i++)t+='<span class="petal" style="left:'+(8+i*16)+'%;animation-delay:'+(-i*1.5)+'s;color:'+TC[(li+i)%5]+'" aria-hidden="true">▰</span>';[22,38,61,80].forEach((x,k)=>t+='<span class="can" style="left:'+x+'%;transform:rotate('+(k*37-30)+'deg)" aria-hidden="true"></span>');return t}
+function mood(el,m){const s=el.querySelector("svg");if(s)s.dataset.m=m}
+function setup(r){ST.style.background=BG[li];LL.className="slot l";RR.className="slot r";LL.innerHTML=MIKA;RR.innerHTML=r||HANA;ST.querySelectorAll(".petal,.can").forEach(x=>x.remove());$("tag").textContent=TAGS[li];$("tag").style.color=TC[li];ST.insertAdjacentHTML("beforeend",petals())}
+function hud(){const l=L[li];$("hud").innerHTML='<div><span class="heart" aria-label="'+hp+' hearts">'+"♥".repeat(hp)+"♡".repeat(3-hp)+'</span><div class="tag">Level '+(li+1)+'/5</div></div>'+(RR.querySelector(".boss")?'<div style="text-align:right">'+l.b+'<div class="hp" style="margin-left:auto"><span style="width:'+(100-100*qi/n)+'%"></span></div></div>':'')}
+function say(lines,done){let i=0;function show(){if(i>=lines.length)return done();const [w,t]=lines[i++],sp=w==="m"?LL:RR;
+ LL.classList.toggle("dim",w!=="m");RR.classList.toggle("dim",w==="m");
+ P.innerHTML='<div class="dlg"><div class="nm">'+(w==="m"?"Hazel":"Nika")+'</div><p id="tx"></p><button class="go" id="nx">Next</button></div>';
+ const el=$("tx"),svg=sp.querySelector("svg");let p=0;busy=true;svg.classList.add("talk");clearInterval(timer);
+ const fin=()=>{clearInterval(timer);el.textContent=t;svg.classList.remove("talk");busy=false};
+ timer=setInterval(()=>{el.textContent=t.slice(0,++p);if(p%2===0)sfx.blip(w);if(p>=t.length)fin()},22);
+ $("nx").onclick=()=>{sfx.tap();busy?fin():show()}}
+ show()}
+function title(){li=0;qi=0;n=1;hp=3;lost=0;playing=false;clearInterval(mt);setup();$("hud").innerHTML="";P.innerHTML="";
+ ST.insertAdjacentHTML("beforeend",'<div id="intro"><div class="kick">Sto. Domingo Community College</div><h2>SDCC UNDERGROUND</h2><div class="sub">Enrollment Rescue</div><button class="go big" id="st">Start the game</button><div class="kick">Best played with sound on</div></div>');
+ $("st").onclick=()=>{au();playing=true;music();sfx.good();$("intro").remove();
+  say([["m","Hi! I’m Hazel, a first-year at Sto. Domingo Community College. Enrollment is still on paper, and the queue never ends."],["s","I’m Nika. Broken processes spawn paper ghosts. Beat five of them with Enterprise Architecture and the queue will clear."],["m","Each ghost guards a puzzle. Every right move hurts the boss. Every wrong move costs a heart. Lose all three and we retry."],["s","Remember: SDCC’s 10-minute goal is a target, not a result yet. Let’s earn it."]],level)}}
+function level(){qi=0;hp=3;n=PN(li);setup();hud();say(L[li].d,battle)}
+function battle(){const l=L[li];n=PN(li);if(!RR.querySelector(".boss")){RR.classList.remove("dim");LL.classList.remove("dim");RR.innerHTML=boss(l.h)}pz()}
+function hit(){const s=RR.querySelector("svg");if(s){s.classList.remove("hit");void s.getBoundingClientRect();s.classList.add("hit")}}
+function good(msg,k){qi+=(k||1);sfx.good();sfx.hit();hit();mood(LL,"h");hud();$("f").innerHTML='<div class="fb"><strong>Direct hit!</strong> '+msg+'</div>';if(qi>=n)setTimeout(won,1100)}
+function bad(msg){hp--;lost++;sfx.bad();mood(LL,"w");hud();
+ if(hp<=0){P.innerHTML='<div class="qbox"><div class="nm">Hazel fainted</div><p>The ghost wins this round. Nika revives you.</p><button class="go" id="r">Retry level</button><div style="clear:both"></div></div>';$("r").onclick=()=>{hp=3;qi=0;battle()}}
+ else $("f").innerHTML='<div class="fb no">'+msg+' You lost a heart.</div>'}
+function pz(){const l=L[li],z=PZ[li];qi=0;P.innerHTML='<div class="qbox"><div class="nm">'+l.n+'</div><p class="tag" style="margin:6px 0 10px">'+z.hint+'</p><div id="pg"></div><div id="f" aria-live="polite"></div></div>';hud();BLD[z.type](z,$("pg"))}
+const BLD={
+sort(z,pg){let sel=null;pg.innerHTML='<div class="cards" id="cd"></div><div class="bins" id="bn"></div>';const cd=$("cd"),bn=$("bn");
+ z.items.forEach((it,i)=>{const b=document.createElement("button");b.className="card";b.textContent=it[0];b.onclick=()=>{sfx.tap();cd.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));sel=i;b.classList.add("sel")};cd.appendChild(b)});
+ z.bins.forEach((t,j)=>{const b=document.createElement("button");b.className="bin";const h=document.createElement("strong");h.textContent=t;b.appendChild(h);
+  b.onclick=()=>{if(sel===null){$("f").innerHTML='<div class="fb no">Tap a card first.</div>';return}const it=z.items[sel],c=cd.children[sel];
+   if(it[1]===j){c.hidden=true;const s=document.createElement("span");s.className="chip";s.textContent=it[0];b.appendChild(s);sel=null;good(it[2])}else{c.classList.remove("sel");sel=null;bad("Wrong spot.")}};bn.appendChild(b)})},
+switch(z,pg){const st=z.rows.map(()=>-1);let h="";
+ z.rows.forEach((r,i)=>h+='<div class="row"><span>'+r[0]+'<br><small id="nm'+i+'"></small></span><button class="dia" id="d'+i+'" aria-label="Gateway '+(i+1)+'"><b>?</b></button></div>');
+ pg.innerHTML=h+'<button class="go" id="ts">Test route</button><div style="clear:both"></div>';
+ z.rows.forEach((r,i)=>{const d=$("d"+i);d.onclick=()=>{sfx.tap();d.classList.remove("wrong");st[i]=(st[i]+1)%2;d.firstChild.textContent=z.opts[st[i]];$("nm"+i).textContent=z.names[st[i]]}});
+ $("ts").onclick=()=>{if(st.includes(-1)){$("f").innerHTML='<div class="fb no">Set every gateway first by tapping the diamonds.</div>';return}let ok=0,wr=0,msg="";
+  z.rows.forEach((r,i)=>{const d=$("d"+i);if(d.disabled)return;if(st[i]===r[1]){d.classList.remove("wrong");d.classList.add("right");d.disabled=true;ok++;msg+=r[2]+" "}else{d.classList.add("wrong");wr++}});
+  if(wr){if(ok){qi+=ok;sfx.good();sfx.hit();hit();hud()}bad("The red gateways are wrong. Flip them and test again.")}else if(ok)good(msg,ok)}},
+match(z,pg){let sel=null;pg.innerHTML='<div class="cols"><div id="lc"></div><div id="rc"></div></div>';
+ z.pairs.forEach((p,i)=>{const b=document.createElement("button");b.className="card";b.textContent=p[0];b.onclick=()=>{sfx.tap();$("lc").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));sel=i;b.classList.add("sel")};$("lc").appendChild(b)});
+ z.perm.forEach(i=>{const b=document.createElement("button");b.className="card";b.textContent=z.pairs[i][1];b.onclick=()=>{if(sel===null){$("f").innerHTML='<div class="fb no">Tap a problem on the left first.</div>';return}
+  if(sel===i){b.className="card right";b.disabled=true;const a=$("lc").children[sel];a.className="card right";a.disabled=true;sel=null;good("That gap is exactly what the TO-BE fix has to close.")}else{$("lc").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));sel=null;bad("Those two don’t go together.")}};$("rc").appendChild(b)})},
+order(z,pg){pg.innerHTML='<ol class="slots" id="sl"></ol><div class="cards" id="cd"></div>';
+ z.steps.forEach(()=>$("sl").insertAdjacentHTML("beforeend","<li></li>"));
+ z.perm.forEach(i=>{const b=document.createElement("button");b.className="card";b.textContent=z.steps[i];b.onclick=()=>{if(i===qi){const s=$("sl").children[qi];s.textContent=z.steps[i];s.className="f";b.hidden=true;good("Step "+(i+1)+" is locked in.")}else bad("That isn’t the next step.")};$("cd").appendChild(b)})}};
+function won(){const l=L[li];sfx.win();RR.classList.add("gone");setTimeout(()=>{RR.innerHTML=HANA;RR.className="slot r";hud();say(l.win,()=>{li++;li<5?level():end()})},700)}
+function end(){hud();mood(LL,"h");sfx.win();
+ say([["m","The queue is clear! Every ghost is gone!"],["s","You went from paper chaos to a planned digital enrollment: MDA, BPMN gateways, EA layers, gap analysis and viewpoints."],["m","I only lost "+lost+(lost===1?" heart":" hearts")+" along the way. Not bad for a first-year!"]],()=>{P.innerHTML='<div class="qbox"><div class="nm">Queue cleared</div><p>Hearts lost: <strong>'+lost+'</strong></p><button class="go" id="a">Play again</button><div style="clear:both"></div></div>';$("a").onclick=title})}
+title();
+</script>
+</body>
+</html>
